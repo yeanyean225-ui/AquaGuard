@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AquaGuard - ระบบรดน้ำอัจฉริยะ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  background: linear-gradient(270deg, #00bfa5, #1de9b6, #00bfa5, #1de9b6);
+  background-size: 800% 800%;
+  animation: gradientBG 20s ease infinite;
+  color: #004d40;
+  min-height: 100vh;
+  font-family: 'Kanit', sans-serif;
+}
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Background gradient animation */
+@keyframes gradientBG {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Navbar */
+nav {
+  position: sticky;
+  top: 0;
+  background: #00796b;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  z-index: 200;
+}
+.nav-container {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  padding: 1rem 1rem;
+  flex-wrap: wrap;
+}
+.nav-container a {
+  color: #e0f2f1;
+  font-weight: 600;
+  font-size: 1.1rem;
+  padding: 0.5rem 1rem;
+  border-radius: 12px;
+  position: relative;
+  user-select: none;
+  cursor: pointer;
+  transition: all 0.4s ease;
+  background: rgba(0,0,0,0.1);
+  box-shadow: inset 0 0 8px #004d4066;
+}
+.nav-container a.active {
+  background: linear-gradient(135deg, #00e5ff, #00bfa5);
+  color: #004d40;
+  box-shadow:
+    0 0 15px #00e5ff,
+    0 0 30px #00bfa5,
+    0 0 40px #00e5ff;
+  transform: scale(1.15);
+  z-index: 1;
+  animation: pulseGlow 2.5s infinite;
+}
+.nav-container a:hover, .nav-container a:focus {
+  background: linear-gradient(135deg, #00bfa5cc, #1de9b6cc);
+  color: #004d40;
+  outline: none;
+  transform: scale(1.1);
+  box-shadow:
+    0 0 10px #00e5ff88,
+    0 0 20px #00bfa588;
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow:
+      0 0 15px #00e5ff,
+      0 0 30px #00bfa5,
+      0 0 40px #00e5ff;
+  }
+  50% {
+    box-shadow:
+      0 0 25px #00e5ff,
+      0 0 40px #00bfa5,
+      0 0 50px #00e5ff;
+  }
+}
+
+/* Header */
+header {
+  background: linear-gradient(90deg, #004d40, #00796b);
+  padding: 3rem 1rem;
+  text-align: center;
+  color: #e0f2f1;
+  box-shadow: 0 0 15px #004d40aa;
+  user-select: none;
+}
+header h1 {
+  font-size: 3rem;
+  margin: 0 0 0.3rem 0;
+  letter-spacing: 0.15em;
+  text-shadow: 0 0 10px #00e5ffcc;
+}
+header p {
+  font-size: 1.25rem;
+  margin: 0;
+  font-weight: 500;
+  color: #b2dfdb;
+}
+
+/* Main content */
+.container {
+  max-width: 960px;
+  margin: 2rem auto;
+  background: #ffffffcc;
+  padding: 2rem 3rem;
+  border-radius: 15px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+  user-select: text;
+  color: #004d40;
+}
+section {
+  display: none;
+}
+section.active {
+  display: block;
+}
+h2 {
+  font-size: 2rem;
+  margin-top: 0;
+  border-bottom: 2px solid #00bfa5;
+  padding-bottom: 0.3rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+h3 {
+  margin-top: 1.5rem;
+  font-weight: 700;
+  color: #00796b;
+}
+ul {
+  margin-left: 1.2rem;
+  margin-bottom: 1.2rem;
+}
+li {
+  margin-bottom: 0.5rem;
+  line-height: 1.4;
+}
+
+/* Flowchart */
+.flowchart {
+  font-family: monospace;
+  background: #e0f2f1;
+  border-left: 4px solid #00bfa5;
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 0 10px #00bfa5aa;
+  user-select: none;
+}
+
+/* Footer */
+footer {
+  text-align: center;
+  padding: 1.5rem 1rem;
+  font-size: 0.9rem;
+  color: #004d40cc;
+  margin-top: auto;
+  user-select: none;
+  background: #b2dfdb44;
+  backdrop-filter: blur(6px);
+  border-top: 1px solid #00bfa599;
+}
+
+/* Login page overlay */
+.login-page {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.login-page.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+.login-form {
+  background: #004d40;
+  padding: 2rem 3rem;
+  border-radius: 15px;
+  width: 320px;
+  box-shadow: 0 0 30px #00e5ffaa;
+  color: #e0f2f1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.login-form h2 {
+  margin: 0 0 1rem 0;
+  text-align: center;
+  letter-spacing: 0.15em;
+}
+.login-form label {
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+}
+.login-form input {
+  padding: 0.6rem 0.8rem;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  outline: none;
+  transition: box-shadow 0.3s ease;
+}
+.login-form input:focus {
+  box-shadow: 0 0 8px #00e5ffcc;
+}
+.login-form button {
+  padding: 0.8rem;
+  border: none;
+  border-radius: 30px;
+  background: linear-gradient(45deg, #00e5ff, #00bfa5);
+  color: #004d40;
+  font-weight: 700;
+  font-size: 1.1rem;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  box-shadow: 0 0 20px #00e5ffaa;
+  transition: background 0.4s ease;
+}
+.login-form button:hover,
+.login-form button:focus {
+  background: linear-gradient(45deg, #00bfa5, #1de9b6);
+  outline: none;
+}
+
+/* Error message */
+.error-message {
+  color: #ff5252;
+  font-weight: 700;
+  font-size: 0.9rem;
+  min-height: 1.2rem;
+  text-align: center;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .container {
+    padding: 1rem 1.5rem;
+  }
+  nav .nav-container {
+    gap: 1rem;
+    justify-content: space-around;
+  }
+  header h1 {
+    font-size: 2.2rem;
+  }
+  header p {
+    font-size: 1rem;
+  }
+}
+
+.nav-container a {
+  color: #e0f2f1;
+  font-weight: 600;
+  font-size: 1.1rem;
+  padding: 0.5rem 1rem;
+  border-radius: 12px;
+  position: relative;
+  user-select: none;
+  cursor: pointer;
+  transition: all 0.4s ease;
+  background: rgba(0,0,0,0.1);
+  box-shadow: inset 0 0 8px #004d4066;
+  text-decoration: none; /* ลบเส้นใต้ */
+}
+/* Hover underline sliding */
+.nav-container a {
+  position: relative;
+  text-decoration: none;
+  overflow: hidden;
+}
+
+.nav-container a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 5px;
+  height: 2px;
+  width: 100%;
+  background: #00e5ff;
+  transform: translateX(-100%);
+  transition: transform 0.3s ease;
+}
+
+.nav-container a:hover::after,
+.nav-container a:focus::after,
+.nav-container a.active::after {
+  transform: translateX(0);
+}
+
+/* Fade-in section */
+section {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+  height: 0;
+  overflow: hidden;
+}
+
+section.active {
+  opacity: 1;
+  visibility: visible;
+  height: auto;
+}
+
+/* Header scale on scroll */
+header {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+header.scrolled {
+  transform: scale(1.05);
+  box-shadow: 0 8px 20px #004d40cc;
+}
+header {
+  background: linear-gradient(270deg, #004d40, #00796b, #004d40, #00796b);
+  background-size: 800% 800%;
+  animation: gradientBGHeader 15s ease infinite;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  padding: 3rem 1rem;
+  text-align: center;
+  color: #e0f2f1;
+  box-shadow: 0 0 15px #004d40aa;
+  user-select: none;
+}
+
+@keyframes gradientBGHeader {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.login-form button {
+  position: relative;
+  overflow: hidden;
+  z-index: 0;
+  box-shadow: 0 0 20px #00e5ffaa;
+  animation: pulseGlowButton 3s infinite;
+}
+
+@keyframes pulseGlowButton {
+  0%, 100% {
+    box-shadow: 0 0 20px #00e5ff, 0 0 40px #00bfa5, 0 0 60px #00e5ff;
+  }
+  50% {
+    box-shadow: 0 0 30px #00e5ff, 0 0 60px #00bfa5, 0 0 80px #00e5ff;
+  }
+}
+
+h2 {
+  font-size: 2rem;
+  margin-top: 0;
+  border-bottom: 2px solid #00bfa5;
+  padding-bottom: 0.3rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0;
+  transform: translateX(-30px);
+  animation-fill-mode: forwards;
+  animation-duration: 0.6s;
+  animation-timing-function: ease-out;
+}
+
+section.active h2 {
+  animation-name: slideFadeIn;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+@keyframes slideFadeIn {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.flowchart {
+  font-family: monospace;
+  background: #e0f2f1;
+  border-left: 4px solid #00bfa5;
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 0 10px #00bfa5aa;
+  user-select: none;
+  opacity: 0;
+  transform: scale(0.8);
+  animation-fill-mode: forwards;
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.68, -0.55, 0.27, 1.55);
+}
+
+section.active .flowchart {
+  animation-name: popIn;
+  opacity: 1;
+  transform: scale(1);
+}
+
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+ul li {
+  opacity: 0;
+  transform: translateX(30px);
+  animation-fill-mode: forwards;
+  animation-duration: 0.5s;
+  animation-timing-function: ease-out;
+}
+
+section.active ul li {
+  animation-name: slideInRight;
+}
+
+section.active ul li:nth-child(1) {
+  animation-delay: 0.1s;
+}
+section.active ul li:nth-child(2) {
+  animation-delay: 0.3s;
+}
+section.active ul li:nth-child(3) {
+  animation-delay: 0.5s;
+}
+section.active ul li:nth-child(4) {
+  animation-delay: 0.7s;
+}
+section.active ul li:nth-child(5) {
+  animation-delay: 0.9s;
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+footer {
+  text-align: center;
+  padding: 1.5rem 1rem;
+  font-size: 0.9rem;
+  color: #004d40cc;
+  margin-top: auto;
+  user-select: none;
+  background: #b2dfdb44;
+  backdrop-filter: blur(6px);
+  border-top: 1px solid #00bfa599;
+  opacity: 0;
+  transform: translateY(20px);
+  animation-fill-mode: forwards;
+  animation-duration: 1s;
+  animation-delay: 1s;
+  animation-name: slideUpFadeIn;
+}
+
+@keyframes slideUpFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+  </style>
+</head>
+<body>
+  <!-- Login Overlay -->
+  <div id="login-page" class="login-page active" role="dialog" aria-modal="true" aria-labelledby="login-title">
+    <form id="login-form" class="login-form" aria-describedby="login-desc" novalidate>
+      <h2 id="login-title">Login</h2>
+      <p id="login-desc">Please enter your username and password to log in</p>
+      <label for="username">username</label>
+      <input type="text" id="username" name="username" required autocomplete="username" />
+      <label for="password">password</label>
+      <input type="password" id="password" name="password" required autocomplete="current-password" />
+      <button type="submit">Enter</button>
+      <p id="login-error" class="error-message" aria-live="assertive" role="alert"></p>
+    </form>
+  </div>
+
+  <nav aria-label="เมนูนำทางหลัก">
+    <div class="nav-container">
+      <a href="#" class="nav-link active" aria-current="page" data-target="home">Home</a>
+      <a href="#" class="nav-link" data-target="intro">Introductory</a>
+      <a href="#" class="nav-link" data-target="implementation">Implementation</a>
+      <a href="#" class="nav-link" data-target="analysis">Analysis &amp; Conclusion</a>
+      <a href="#" class="nav-link" data-target="supplementary">Supplementary</a>
+    </div>
+  </nav>
+
+  <header>
+    <h1>AquaGuard</h1>
+    <p>Smart watering system for efficient plant care</p>
+  </header>
+
+  <main class="container" role="main" tabindex="-1">
+    <section id="home" aria-labelledby="home-title" class="active" tabindex="-1">
+      <h2 id="home-title">Welcome to AquaGuard</h2>
+      <p>Welcome to the homepage of AquaGuard</p>
+    </section>
+
+    <section id="intro" aria-labelledby="intro-title" tabindex="-1">
+      <h2 id="intro-title">1. Introduction</h2>
+      <h3>Background and Significance</h3>
+      <p>
+        Nowadays, many people enjoy planting trees and flowers for decoration, fresh air, or relaxation.
+        However, proper plant care requires watering in the right amount and at the right time, which can
+        be challenging for those with limited time or insufficient knowledge. Traditional watering systems
+        cannot adapt to varying environmental conditions. Therefore, the concept of developing "AquaGuard"
+        was born—an intelligent watering system that can automatically monitor soil and environmental
+        conditions to water plants efficiently.
+      </p>
+      <h3>objective</h3>
+      <ul>
+        <li>Design and develop an intelligent watering system that automatically controls plant irrigation.</li>
+        <li>Enable the system to adjust the water amount according to soil moisture and environmental conditions.</li>
+        <li>Reduce the workload of plant caretakers and increase the survival rate of plants.</li>
+        <li>Lay the foundation for further development towards Smart Farming or Smart Home systems.</li>
+      </ul>
+      <h3>Scope of the project</h3>
+      <ul>
+        <li>Use sensors to measure soil moisture, temperature/humidity, and light intensity.</li>
+        <li>Controlled by Arduino or ESP32 microcontrollers.</li>
+        <li>Control the DC water pump through a relay.</li>
+        <li>Display data on an LCD/OLED screen and enable monitoring via mobile devices (WiFi).</li>
+      </ul>
+    </section>
+
+    <section id="implementation" aria-labelledby="impl-title" tabindex="-1">
+      <h2 id="impl-title">2. Operation</h2>
+      <h3>Equipment used</h3>
+      <ul>
+        <li>Arduino UNO</li>
+        <li>Soil Moisture Sensor</li>
+        <li>DHT22 (Temperature and Humidity Sensor)</li>
+        <li>LDR or BH1750 (Light Intensity Sensor)</li>
+        <li>DC water pump with relay</li>
+        <li>OLED Display</li>
+        <li>Power supply (5V/12V adapter), wiring, and water pipes</li>
+      </ul>
+      <h3>Order of system operation</h3>
+      <ul>
+        <li>Sensors for collecting data on soil moisture, air temperature/humidity, and light intensity.</li>
+        <li>Arduino processes data from the sensors.</li>
+        <li>If the soil moisture is below the set threshold, the relay will activate the water pump.</li>
+        <li>When the soil moisture reaches the set value, the water pump will automatically turn off.</li>
+        <li>Real-time data is displayed on the OLED screen or accessed via a mobile app.</li>
+      </ul>
+      <h3>Work flow diagram (Flowchart)</h3>
+      <div class="flowchart" aria-label="Flowchart of system workflow">
+        Start → Read sensor data → Compare with threshold →<br />
+        If below threshold → Turn pump ON → Check again →<br />
+        If above threshold → Turn pump OFF → Repeat cycle
+      </div>
+    </section>
+
+    <section id="analysis" aria-labelledby="analysis-title" tabindex="-1">
+      <h2 id="analysis-title">3. Analysis and conclusions</h2>
+      <h3>Experimental results</h3>
+      <p>
+        The AquaGuard system can measure soil moisture and control the water pump as designed. Test plants,
+        such as roses and cacti, showed better growth and higher survival rates compared to irregular manual watering.
+      </p>
+      <h3>Analysis</h3>
+      <ul>
+        <li>Automatic watering reduces the risk of over or under watering.</li>
+        <li>The system helps save water and reduce maintenance workload.</li>
+        <li>WiFi connectivity enables usage in both household and smart agriculture applications.</li>
+      </ul>
+      <h3>summarize</h3>
+      <p>
+        The AquaGuard smart watering system effectively supports plant growth, reduces the workload of caretakers,
+        and has the potential to be developed further into Smart Farming in the future.
+      </p>
+      <h3>Results</h3>
+      <ul>
+        <li>https://www.sciencedirect.com/science/article/pii/S2772427122000791</li>
+        <li>https://www.tristatewaterworks.com/smart-watering-system-a-proven-innovation-in-irrigation/</li>
+        <li>https://www.smartwateringsystems.ca/</li>
+        <li>https://ucanr.edu/blog/smart-water-living-urban-water-efficiency-socal/article/smart-irrigation-controllers-and-their</li>
+        <li>https://www.mdpi.com/2223-7747/13/23/3270</li>
+      </ul>
+
+    </section>
+
+    <section id="supplementary" aria-labelledby="supplementary-title" tabindex="-1">
+      <h2 id="supplementary-title">4. Supplementary</h2>
+      <p>Appendix: Includes code files, connection circuit diagrams, and reference documents used in the AquaGuard project.</p>
+      <ul>
+        <li>Sample Arduino Code</li>
+        <li>Circuit Diagram</li>
+        <li>Academic references and online sources</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2025 AquaGuard Project - All Rights Reserved by Pitipong EL.2101.</p>
+  </footer>
+
+  <script>
+    // Wait for DOM ready
+document.addEventListener('DOMContentLoaded', () => {
+  const loginPage = document.getElementById('login-page');
+  const loginForm = document.getElementById('login-form');
+  const loginError = document.getElementById('login-error');
+  const navLinks = document.querySelectorAll('.nav-link');
+  const sections = document.querySelectorAll('main.container section');
+
+  // Simple login check (you can replace with real auth)
+  loginForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const username = loginForm.username.value.trim();
+    const password = loginForm.password.value.trim();
+
+    if(username === 'admin' && password === '1234') {
+      loginPage.classList.remove('active');
+      // Focus main content for accessibility
+      document.querySelector('main.container').focus();
+      loginError.textContent = '';
+    } else {
+      loginError.textContent = 'Invalid username or password';
+    }
+  });
+
+  // Navigation click event
+  navLinks.forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+
+      // Remove active from all links
+      navLinks.forEach(l => l.classList.remove('active'));
+
+      // Add active to clicked
+      link.classList.add('active');
+
+      // Show corresponding section, hide others
+      const target = link.getAttribute('data-target');
+      sections.forEach(section => {
+        if(section.id === target) {
+          section.classList.add('active');
+          section.focus();
+        } else {
+          section.classList.remove('active');
+        }
+      });
+    });
+  });
+});
+
+window.addEventListener('scroll', () => {
+  const header = document.querySelector('header');
+  if(window.scrollY > 30) {
+    header.classList.add('scrolled');
+  } else {
+    header.classList.remove('scrolled');
+  }
+});
+
+
+  </script>
+</body>
+</html>
